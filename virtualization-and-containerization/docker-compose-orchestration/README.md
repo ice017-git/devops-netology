@@ -170,11 +170,95 @@ docker exec debian-vol cat /data/host-file.txt
 
 ![screenshot 4_3](img/4_3.png)
 
+## Задача 5. Docker Compose, локальный registry и Portainer
+
+### Создание директории и файлов
+
+mkdir -p /tmp/netology/docker/task5 && cd /tmp/netology/docker/task5
+
+compose.yaml (Portainer):
+
+version: "3"
+services:
+  portainer:
+    network_mode: host
+    image: portainer/portainer-ce:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+docker-compose.yaml (registry):
+
+version: "3"
+services:
+  registry:
+    image: registry:2
+
+    ports:
+    - "5000:5000"
+
+    Запуск docker compose up -d
 
 
+### Запуск docker compose up -d
 
+docker compose up -d
 
+![screenshot 4_4](img/4_4.png)
 
+Был запущен compose.yaml (Portainer), потому что Compose отдаёт приоритет каноническому compose.yaml перед устаревшим docker-compose.yaml.
 
+### Редактирование compose.yaml с include
 
+services:
+  portainer:
+    network_mode: host
+    image: portainer/portainer-ce:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
+include:
+  - docker-compose.yaml
+
+Перезапускаем проект:
+
+docker compose up -d
+
+### Загрузка образа custom-nginx:latest в локальный registry
+
+docker tag custom-nginx:1.0.0 localhost:5000/custom-nginx:latest
+docker push localhost:5000/custom-nginx:latest
+
+![screenshot 4_5](img/4_5.png)
+
+### Перезапуск контейнера Portainer
+
+docker restart task5-portainer-1
+
+### Чтобы посмотреть setup_token
+docker logs task5-portainer-1 2>&1 | grep setup_token
+
+### Начальная настройка Portainer
+### Открыть http://127.0.0.1:9000, создание администратора.
+![screenshot 4_6](img/4_6.png)
+
+### Деплой стека через Portainer Web Editor
+
+![screenshot 4_7](img/4_7.png)
+
+![screenshot 4_8](img/4_8.png)
+
+![screenshot 4_9](img/4_9.png)
+
+![screenshot 4_10](img/4_10.png)
+
+![screenshot 4_11](img/4_11.png)
+
+![screenshot 4_12](img/4_12.png)
+
+Удалите любой из манифестов компоуза(например compose.yaml). Выполните команду "docker compose up -d". Прочитайте warning, объясните суть предупреждения и выполните предложенное действие. Погасите compose-проект ОДНОЙ(обязательно!!) командой.
+
+![screenshot 4_13](img/4_13.png)
+
+контейнер task5-portainer-1 был создан предыдущим запуском Compose, но после удаления compose.yaml сервис portainer больше не определён в текущем Compose-файле (docker-compose.yaml содержит только registry). Compose считает его «сиротой» (orphan) и предлагает удалить флагом --remove-orphans.
+
+![screenshot 4_14](img/4_14.png)
