@@ -2,7 +2,7 @@
 
 ---
 
-## Задание 1. Установка Docker и Docker Compose, сборка и отправка образа
+## Задача 1. Установка Docker и Docker Compose, сборка и отправка образа
 
 ### Установка
 
@@ -40,7 +40,7 @@ docker push ice017/custom-nginx:1.0.0
 Ссылка на репозиторий: https://hub.docker.com/repository/docker/ice017/custom-nginx/general
 
 
-## Задание 2. Запуск и проверка контейнера
+## Задача 2. Запуск и проверка контейнера
 
 ### Запуск контейнера
 docker run -d --name "Leonov_Aleksey-custom-nginx-t2" -p 127.0.0.1:8080:80 custom-nginx:1.0.0
@@ -135,6 +135,46 @@ curl http://127.0.0.1:8080
 
  docker rm -f custom-nginx-t2
 
- ![screenshot 3_10](img/3_10.png)
+![screenshot 3_10](img/3_10.png)
 
  Параметр -f (force) позволяет принудительно удалить запущенный контейнер без предварительной остановки.
+
+
+ ## Задача 4. Обмен данными между контейнерами через volume
+
+ ### Запуск первого контейнера (centos)
+
+ docker run -d --name centos-vol -v $(pwd):/data centos:7 tail -f /dev/null
+
+![screenshot 4_1](img/4_1.png)
+
+ ### Запуск второго контейнера (debian)
+
+ docker run -d --name debian-vol -v $(pwd):/data debian:latest tail -f /dev/null
+
+![screenshot 4_2](img/4_2.png)
+
+### Создание файла в первом контейнере
+
+docker exec centos-vol sh -c 'echo "Hello from CentOS container" > /data/from-centos.txt'
+
+### Создание файла на хостовой машине
+
+echo "Hello from host" > host-file.txt
+
+### Просмотр содержимого во втором контейнере
+
+docker exec debian-vol ls -la /data
+docker exec debian-vol cat /data/from-centos.txt
+docker exec debian-vol cat /data/host-file.txt
+
+![screenshot 4_3](img/4_3.png)
+
+
+
+
+
+
+
+
+
